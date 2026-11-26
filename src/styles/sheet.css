@@ -685,6 +685,12 @@ figcaption {
 }
 
 @media (max-width: 760px) {
+  .sheet {
+    padding: 28px 20px 22px;
+  }
+  .sheet-foot .sheet-id {
+    display: none;
+  }
   .landing-columns {
     grid-template-columns: 1fr;
   }

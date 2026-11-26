@@ -75,7 +75,7 @@ export class Sheet {
         <div class="sheet-kicker">Introduction</div>
       </header>
       <h1 class="landing-title">Choose a type and a level, <em>then draw a problem.</em></h1>
-      <p class="lede">A bank of ${total} problems: competition mathematics from MATHCOUNTS to the Putnam, competitive programming,
+      <p class="lede">A bank of ${total} problems: competition mathematics from AMC 8 to the Putnam, competitive programming,
       Project Euler–style computation, Lean proofs, reviews of university courses, and projects that range from a quick
       experiment to building a language model from scratch. Generators add endless drills at the lower levels.</p>
       <figure class="atlas-figure">

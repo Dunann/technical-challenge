@@ -253,7 +253,7 @@ kbd {
 
 @media (max-width: 960px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .brand-tagline {
     display: none;
