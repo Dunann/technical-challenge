@@ -8,6 +8,12 @@ export type TypeChoice = ProblemType | 'random';
 export const RANDOM_TYPE_WEIGHTS: Record<ProblemType, number> = { math: 0.4, cs: 0.4, project: 0.2 };
 
 const DEFAULT_GENERATOR_WEIGHT = 3;
+
+/** A generator's weight at one level. */
+export function generatorWeight(generator: ProblemGenerator, level: number): number {
+  const weight = generator.weight ?? DEFAULT_GENERATOR_WEIGHT;
+  return typeof weight === 'number' ? weight : (weight[level] ?? DEFAULT_GENERATOR_WEIGHT);
+}
 const GENERATED_ID = /^gen-(.+)-d(\d+)-([0-9a-z]+)$/;
 
 export interface DrawRequest {
@@ -86,8 +92,8 @@ export class ProblemBank {
       if (generators.length === 0) notes.push('You have seen every problem in this set, so this is a repeat.');
     }
 
-    const generatorWeight = generators.reduce((sum, g) => sum + (g.weight ?? DEFAULT_GENERATOR_WEIGHT), 0);
-    const total = pool.length + generatorWeight;
+    const totalGeneratorWeight = generators.reduce((sum, g) => sum + generatorWeight(g, level), 0);
+    const total = pool.length + totalGeneratorWeight;
     if (total === 0) return null;
 
     let ticket = rng.next() * total;
@@ -96,7 +102,7 @@ export class ProblemBank {
     }
     ticket -= pool.length;
     for (const g of generators) {
-      ticket -= g.weight ?? DEFAULT_GENERATOR_WEIGHT;
+      ticket -= generatorWeight(g, level);
       if (ticket < 0) return { problem: materialize(g, level, randomSeed()), note: notes.join(' ') || undefined };
     }
     const last = generators[generators.length - 1];

@@ -121,6 +121,11 @@ if (requested.length === 0) {
     generatorIds.add(generator.id);
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(generator.id)) errors.push(`${label}: id must be kebab-case`);
     if (!(generator.category in CATEGORIES[generator.type])) errors.push(`${label}: bad category "${generator.category}"`);
+    if (typeof generator.weight === 'object') {
+      for (const level of generator.difficulties) {
+        if (!(generator.weight[level] > 0)) errors.push(`${label}: no positive weight for level ${level}`);
+      }
+    }
     for (const difficulty of generator.difficulties) {
       if (!(Number.isInteger(difficulty) && difficulty >= 1 && difficulty <= 10)) {
         errors.push(`${label}: bad difficulty ${difficulty}`);

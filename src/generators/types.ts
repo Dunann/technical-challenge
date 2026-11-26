@@ -26,9 +26,10 @@ export interface ProblemGenerator {
   difficulties: number[];
   /**
    * How many hand-written problems this generator is worth when the site draws
-   * from a (type, difficulty) pool. Default 3.
+   * from a (type, difficulty) pool: one number for every level, or one per level
+   * ({ 1: 1.2, 2: 0.5 }). Default 3.
    */
-  weight?: number;
+  weight?: number | Record<number, number>;
   /** Must be deterministic: the same rng seed and difficulty give the same problem. */
   generate(rng: Rng, difficulty: number): GeneratedProblem;
 }
