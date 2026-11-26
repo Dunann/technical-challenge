@@ -103,7 +103,17 @@ $P(a,b) = \tfrac{1}{3}\big(P(a-1,b) + P(a,b-1) + P(a-1,b-1)\big)$ with $P(0,0) =
 | `answer` | no | Short final answer as inline Markdown: `$252$`, `$\frac{3}{8}$`, `(C) $12$`, `$n = 2^k$ for $k \ge 0$`. Omit for proofs and open-ended projects. |
 | `accept` | no | Inputs the answer checker accepts, separated by a vertical bar (see below). Numbers are compared numerically (fractions and decimals work). Give `accept` whenever the answer is a number or a short exact string. |
 
-In files, `accept` alternatives are separated by a plain vertical bar: `accept: 3/8 | 0.375` or `accept: C | 12`. The checker ignores case, spaces and `$` signs.
+In files, `accept` alternatives are separated by a plain vertical bar: `accept: 3/8 | 0.375` or `accept: C | 12`.
+
+How the answer checker compares (src/lib/answer.ts):
+
+- Case, spaces, `$` signs and LaTeX spacing are ignored; `(C)` equals `C`.
+- Numbers and simple expressions are evaluated and compared numerically: `3/8`, `0.375`, `rac{3}{8}`, `2sqrt(3)`, `\sqrt{12}`, `pi/4`, `3.2e10`. The letter `e` is not Euler's number (it would clash with choice E).
+- A typed decimal with at least two places matches a non-integer answer it rounds correctly (`2.236` for √5). Integer answers must be exact.
+- An `accept` value in scientific notation is treated as approximate: anything that rounds to it matches (`3.2e10` accepts `3.22e10`).
+- Tuples are compared element by element: `(3/35, 6/35)` accepts `(6/70, 12/70)`.
+- Anything else is compared as an exact normalized string, so list the common spellings.
+- The validator checks that a plain-number `answer` is matched by its own `accept` list.
 
 ### Sections
 
@@ -111,7 +121,7 @@ In files, `accept` alternatives are separated by a plain vertical bar: `accept: 
 |---|---|---|
 | `--- statement ---` | exactly one | The problem. |
 | `--- hint ---` | 0 or more (aim for 2–3) | Progressive: the first nudges, the last nearly gives the key idea. Never reveal the final answer. |
-| `--- solution ---` | 0 or 1 (strongly encouraged) | Complete but concise. For proofs, a rigorous proof sketch with every key step. For computations, end with the final answer. |
+| `--- solution ---` | 0 or 1 (strongly encouraged) | Complete but concise. For proofs, a rigorous proof sketch with every key step. For computations, end with the final answer. A proof problem that ends in a single number may also have `answer` and `accept`. |
 | `--- notes ---` | 0 or 1 | Extra material: references, further reading, variations, stretch goals. |
 
 ### Math, code and other formatting
@@ -121,7 +131,7 @@ In files, `accept` alternatives are separated by a plain vertical bar: `accept: 
 - Math is rendered with KaTeX. Use `\begin{aligned}`, `\begin{cases}`, `\begin{pmatrix}`, `\begin{array}`. Not supported: `align` / `align*` outside `$$` (use `aligned` inside `$$`), `\newcommand` per problem, `\label`, `\ref`, TikZ, `\usepackage`.
 - Macros available everywhere: `\R \N \Z \Q \C \E \Var \Cov \argmax \argmin`, and `\floor{x} \ceil{x} \abs{x} \norm{x}`.
 - Code goes in fenced blocks with a language tag (` ```python `, ` ```cpp `, ` ```lean `). Never indented code blocks.
-- GFM tables and lists are fine. No images: choose problems whose statement fully determines any figure, or describe the figure precisely in words.
+- GFM tables and lists are fine. Indent nested list items by three spaces under a numbered item. No images: choose problems whose statement fully determines any figure, or describe the figure precisely in words.
 - Never put a line that is exactly `=== PROBLEM ===` or `--- statement ---` (or another section name) inside a problem's text.
 
 ### Id patterns
@@ -138,6 +148,10 @@ In files, `accept` alternatives are separated by a plain vertical bar: `accept: 
 | USACO | `usaco-YEARMONTH-DIVISION-pN` | `usaco-2019dec-bronze-p1` |
 | AtCoder | `atcoder-abc150-d` | |
 | Project Euler | `pe-N` | `pe-31` |
+| CSES | `cses-NUMBER-slug` | `cses-1068-weird-algorithm` |
+| Older contests | `ajhsme-YEAR-pN`, `ahsme-YEAR-pN`, `tstst-YEAR-pN`, `schweitzer-YEAR-pN` | `tstst-2018-p8` |
+| Puzzles | `jane-street-slug` | `jane-street-robot-javelin` |
+| Problems on two contests | use the contest whose level fits the calibration; name both in `source` | |
 | Original or course problems | `<your assigned prefix>-<short-slug>` | `mc-gram-schmidt-qr` |
 
 ## Quality bar
