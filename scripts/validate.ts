@@ -84,6 +84,33 @@ for (const [id, files] of idOwners) {
   if (files.length > 1 && files.some(reportFor)) errors.push(`duplicate id "${id}" in: ${files.join(', ')}`);
 }
 
+// The same contest problem filed under two ids: same category and a source line naming a specific problem.
+// (A Lean formalization of a contest problem is a different task, so categories are kept apart.)
+const bySource = new Map<string, Problem[]>();
+for (const p of problems) {
+  if (!p.source || !/(problem|#|\bp)\s*\d|\b[ab][1-6]\b|^(leetcode|codeforces|project euler)\s+\d/i.test(p.source)) continue;
+  if (/original|style/i.test(p.source)) continue;
+  const key = `${p.category}: ${p.source.toLowerCase().replace(/\s+/g, ' ').trim()}`;
+  bySource.set(key, [...(bySource.get(key) ?? []), p]);
+}
+for (const [source, group] of bySource) {
+  if (group.length > 1 && group.some((p) => reportFor(p.file ?? ''))) {
+    errors.push(`same source "${source}" used by: ${group.map((p) => `${p.id} (${p.file})`).join(', ')}`);
+  }
+}
+// Same judge link under two ids.
+const byUrl = new Map<string, Problem[]>();
+for (const p of problems) {
+  if (!p.url || !/leetcode\.com\/problems|codeforces\.com\/(problemset|contest)|projecteuler\.net\/problem|cses\.fi\/problemset\/task|atcoder\.jp\/contests\/.+\/tasks|usaco\.org\/index\.php\?page=viewproblem/.test(p.url)) continue;
+  const key = p.url.replace(/\/+$/, '').replace(/^http:/, 'https:').toLowerCase();
+  byUrl.set(key, [...(byUrl.get(key) ?? []), p]);
+}
+for (const [url, group] of byUrl) {
+  if (group.length > 1 && group.some((p) => reportFor(p.file ?? ''))) {
+    errors.push(`same problem link ${url} used by: ${group.map((p) => p.id).join(', ')}`);
+  }
+}
+
 // Generators: every supported level, many seeds.
 let generatedCount = 0;
 if (requested.length === 0) {
