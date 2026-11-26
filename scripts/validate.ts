@@ -7,6 +7,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { GENERATORS } from '../src/generators/index';
+import { checkAnswer, parseNumber } from '../src/lib/answer';
 import { parseProblemFile } from '../src/lib/parse';
 import { findRenderErrors } from '../src/lib/render';
 import { Rng } from '../src/lib/rng';
@@ -27,7 +28,9 @@ function listMarkdownFiles(dir: string): string[] {
   return files;
 }
 
-function checkProblemText(problem: Pick<Problem, 'statement' | 'hints' | 'solution' | 'notes' | 'answer' | 'title'>): string[] {
+function checkProblemText(
+  problem: Pick<Problem, 'statement' | 'hints' | 'solution' | 'notes' | 'answer' | 'accept' | 'title'>,
+): string[] {
   const errors: string[] = [];
   const fields: [string, string | undefined][] = [
     ['title', problem.title],
@@ -40,6 +43,11 @@ function checkProblemText(problem: Pick<Problem, 'statement' | 'hints' | 'soluti
   for (const [name, text] of fields) {
     if (!text) continue;
     for (const e of findRenderErrors(text)) errors.push(`${name}: ${e}`);
+  }
+  // When the shown answer is a plain number, the checker must accept it.
+  const shown = problem.answer ? parseNumber(problem.answer) : null;
+  if (shown !== null && problem.accept && checkAnswer(problem.answer!, problem) !== 'correct') {
+    errors.push(`answer "${problem.answer}" is not matched by any accept value (${problem.accept.join(' | ')})`);
   }
   return errors;
 }

@@ -42,6 +42,43 @@ describe('checkAnswer', () => {
     expect(checkAnswer('   ', aime)).toBe('incorrect');
   });
 
+  it('evaluates simple expressions', () => {
+    const root5 = { answer: '$\\sqrt{5}$', accept: ['sqrt(5)'] };
+    expect(checkAnswer('sqrt5', root5)).toBe('correct');
+    expect(checkAnswer('\\sqrt{5}', root5)).toBe('correct');
+    expect(checkAnswer('√5', root5)).toBe('correct');
+    expect(checkAnswer('2.236', root5)).toBe('correct');
+    expect(checkAnswer('2.24', root5)).toBe('correct');
+    expect(checkAnswer('2.2', root5)).toBe('incorrect');
+    const quarterPi = { answer: '$\\frac{\\pi}{4}$', accept: ['pi/4'] };
+    expect(checkAnswer('\\frac{\\pi}{4}', quarterPi)).toBe('correct');
+    expect(checkAnswer('0.785', quarterPi)).toBe('correct');
+    expect(checkAnswer('2sqrt(3)', { answer: '$2\\sqrt{3}$', accept: ['2sqrt(3)'] })).toBe('correct');
+    expect(checkAnswer('sqrt(12)', { answer: '$2\\sqrt{3}$', accept: ['2sqrt(3)'] })).toBe('correct');
+  });
+
+  it('treats accepted values in scientific notation as approximate', () => {
+    const tokens = { answer: '$\\approx 3.2 \\times 10^{10}$', accept: ['3.2e10'] };
+    expect(checkAnswer('3.2e10', tokens)).toBe('correct');
+    expect(checkAnswer('3.22e10', tokens)).toBe('correct');
+    expect(checkAnswer('32000000000', tokens)).toBe('correct');
+    expect(checkAnswer('3.0e10', tokens)).toBe('incorrect');
+    const half = { answer: '$\\frac12$', accept: ['1/2', '0.5'] };
+    expect(checkAnswer('0.54', half)).toBe('incorrect');
+  });
+
+  it('keeps integer answers exact', () => {
+    expect(checkAnswer('252.4', aime)).toBe('incorrect');
+    expect(checkAnswer('251.99', aime)).toBe('incorrect');
+  });
+
+  it('compares tuples element by element', () => {
+    const pair = { answer: '$(3/35, 6/35)$', accept: ['(3/35, 6/35)'] };
+    expect(checkAnswer('(3/35,6/35)', pair)).toBe('correct');
+    expect(checkAnswer('(6/70, 12/70)', pair)).toBe('correct');
+    expect(checkAnswer('(6/35, 3/35)', pair)).toBe('incorrect');
+  });
+
   it('falls back to a plain numeric answer when accept is missing', () => {
     expect(canCheck({ answer: '$17$' })).toBe(true);
     expect(checkAnswer('17', { answer: '$17$' })).toBe('correct');
