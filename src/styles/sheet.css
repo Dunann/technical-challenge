@@ -370,7 +370,7 @@
 
 .stamp {
   position: absolute;
-  top: 76px;
+  top: 118px;
   right: clamp(18px, 5vw, 64px);
   padding: 5px 9px;
   border: 2px solid var(--accent);
@@ -692,6 +692,6 @@ figcaption {
     margin-left: 0;
   }
   .stamp {
-    top: 64px;
+    top: 104px;
   }
 }

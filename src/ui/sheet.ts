@@ -279,6 +279,7 @@ export class Sheet {
     if (result === 'correct') {
       input.readOnly = true;
       this.root.querySelector<HTMLElement>('.answer-reveal')?.removeAttribute('hidden');
+      this.root.querySelector<HTMLButtonElement>('[data-action="answer"]')?.setAttribute('disabled', '');
       this.markSolved();
       this.events.solved(problem);
     } else {
