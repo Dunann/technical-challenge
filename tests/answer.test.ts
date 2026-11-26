@@ -67,6 +67,14 @@ describe('checkAnswer', () => {
     expect(checkAnswer('0.54', half)).toBe('incorrect');
   });
 
+  it('compares large integers exactly', () => {
+    const big = { answer: '$123456789012345678$', accept: ['123456789012345678'] };
+    expect(checkAnswer('123456789012345678', big)).toBe('correct');
+    expect(checkAnswer('123,456,789,012,345,678', big)).toBe('correct');
+    expect(checkAnswer('123456789012345679', big)).toBe('incorrect');
+    expect(checkAnswer('007', { answer: '$7$', accept: ['7'] })).toBe('correct');
+  });
+
   it('keeps integer answers exact', () => {
     expect(checkAnswer('252.4', aime)).toBe('incorrect');
     expect(checkAnswer('251.99', aime)).toBe('incorrect');

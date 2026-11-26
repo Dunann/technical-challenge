@@ -160,7 +160,17 @@ function numbersMatch(given: number, accepted: number, givenText: string, accept
   return false;
 }
 
+/** A plain integer ("-42", "1,000,000", "007"), as a BigInt so large answers compare exactly. */
+function plainInteger(input: string): bigint | null {
+  let s = normalizeAnswer(input);
+  if (/^[-+]?\d{1,3}(,\d{3})+$/.test(s)) s = s.replace(/,/g, '');
+  return /^[-+]?\d+$/.test(s) ? BigInt(s.replace(/^\+/, '')) : null;
+}
+
 function valuesMatch(given: string, accepted: string): boolean {
+  const givenInteger = plainInteger(given);
+  const acceptedInteger = plainInteger(accepted);
+  if (givenInteger !== null && acceptedInteger !== null) return givenInteger === acceptedInteger;
   const givenNumber = parseNumber(given);
   const acceptedNumber = parseNumber(accepted);
   if (givenNumber !== null && acceptedNumber !== null) return numbersMatch(givenNumber, acceptedNumber, given, accepted);
