@@ -108,7 +108,7 @@ In files, `accept` alternatives are separated by a plain vertical bar: `accept: 
 How the answer checker compares (src/lib/answer.ts):
 
 - Case, spaces, `$` signs and LaTeX spacing are ignored; `(C)` equals `C`.
-- Numbers and simple expressions are evaluated and compared numerically: `3/8`, `0.375`, `rac{3}{8}`, `2sqrt(3)`, `\sqrt{12}`, `pi/4`, `3.2e10`. The letter `e` is not Euler's number (it would clash with choice E).
+- Numbers and simple expressions are evaluated and compared numerically: `3/8`, `0.375`, `\frac{3}{8}`, `2sqrt(3)`, `\sqrt{12}`, `pi/4`, `3.2e10`. The letter `e` is not Euler's number (it would clash with choice E).
 - A typed decimal with at least two places matches a non-integer answer it rounds correctly (`2.236` for √5). Integer answers must be exact.
 - An `accept` value in scientific notation is treated as approximate: anything that rounds to it matches (`3.2e10` accepts `3.22e10`).
 - Tuples are compared element by element: `(3/35, 6/35)` accepts `(6/70, 12/70)`.
