@@ -1,0 +1,61 @@
+/* Printing a problem gives a clean sheet: no controls, no background, solution only if it is open. */
+
+@media print {
+  :root,
+  [data-theme='dark'] {
+    --paper: #fff;
+    --paper-raised: #fff;
+    --ink: #000;
+    --ink-2: #222;
+    --ink-3: #555;
+    --rule: #ccc;
+    --rule-strong: #888;
+    --code-bg: #f4f4f4;
+    --shadow: none;
+    color-scheme: light;
+  }
+  #terrain,
+  .instrument,
+  .masthead-actions,
+  .brand-tagline,
+  .colophon,
+  .drawer,
+  .scrim,
+  .sheet-ruler,
+  .sheet-actions,
+  .answer-row,
+  .next,
+  .timer,
+  .stamp {
+    display: none !important;
+  }
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+  .masthead {
+    padding: 0 0 8px;
+  }
+  .layout {
+    display: block;
+    margin-top: 18px;
+  }
+  .sheet {
+    min-height: 0;
+    padding: 0;
+    border: none;
+  }
+  .sheet::before {
+    display: none;
+  }
+  .sheet * {
+    animation: none !important;
+  }
+  .prose {
+    max-width: none;
+    font-size: 11.5pt;
+  }
+  .prose pre {
+    white-space: pre-wrap;
+  }
+}
