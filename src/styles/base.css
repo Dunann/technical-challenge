@@ -1,0 +1,275 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--paper);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  font-optical-sizing: auto;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.5s, color 0.5s;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 32%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color 0.2s, color 0.2s;
+}
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 3px;
+}
+
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 400;
+  line-height: 1.5;
+  padding: 0.05em 0.45em;
+  border: 1px solid var(--rule-strong);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  color: var(--ink-2);
+  background: var(--paper-raised);
+  white-space: nowrap;
+}
+
+#terrain {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 3vw, 44px) 40px;
+}
+
+/* ---- Masthead ---- */
+
+.masthead {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 28px;
+  padding: 24px 0 16px;
+  border-bottom: 1px solid var(--rule-strong);
+}
+.masthead::after {
+  /* A second, thinner rule under the first, as on a journal's title page. */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+.brand-mark {
+  display: flex;
+}
+.logo-mark {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+}
+.logo-mark .frame {
+  stroke: var(--ink-2);
+}
+.logo-mark .peak {
+  fill: var(--accent);
+  stroke: none;
+  transition: fill 0.4s;
+}
+.brand-name {
+  font-size: 1.7rem;
+  font-style: italic;
+  font-weight: 450;
+  letter-spacing: -0.012em;
+  line-height: 1;
+}
+.brand-tagline {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.masthead-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.text-button:hover {
+  color: var(--ink);
+  border-bottom-color: var(--rule-strong);
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--ink-2);
+  font-size: 1.2rem;
+  line-height: 1;
+  transition: border-color 0.2s, color 0.2s;
+}
+.icon-button:hover {
+  border-color: var(--rule-strong);
+  color: var(--ink);
+}
+.icon-button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+.icon-button svg .fill {
+  fill: currentColor;
+  stroke: none;
+}
+[data-theme='dark'] .icon-button svg {
+  transform: rotate(180deg);
+}
+
+/* ---- Layout ---- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 384px) minmax(0, 1fr);
+  gap: clamp(22px, 3vw, 46px);
+  align-items: start;
+  margin-top: 34px;
+}
+
+.colophon {
+  margin-top: 56px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  max-width: 88ch;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+.colophon p {
+  margin: 0;
+}
+
+.loading,
+.load-error {
+  font-style: italic;
+  color: var(--ink-3);
+}
+
+/* Crop marks just outside the corners of an element (used on the sheet). */
+.crop-marks::before {
+  --mark: var(--rule-strong);
+  content: '';
+  position: absolute;
+  inset: -15px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--mark), var(--mark)) left 0 top 15px / 10px 1px,
+    linear-gradient(var(--mark), var(--mark)) left 15px top 0 / 1px 10px,
+    linear-gradient(var(--mark), var(--mark)) right 0 top 15px / 10px 1px,
+    linear-gradient(var(--mark), var(--mark)) right 15px top 0 / 1px 10px,
+    linear-gradient(var(--mark), var(--mark)) left 0 bottom 15px / 10px 1px,
+    linear-gradient(var(--mark), var(--mark)) left 15px bottom 0 / 1px 10px,
+    linear-gradient(var(--mark), var(--mark)) right 0 bottom 15px / 10px 1px,
+    linear-gradient(var(--mark), var(--mark)) right 15px bottom 0 / 1px 10px;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .brand-tagline {
+    display: none;
+  }
+  .masthead {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

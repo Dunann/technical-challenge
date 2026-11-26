@@ -1,0 +1,178 @@
+/* Rendered problem text: statements, hints, solutions, notes. */
+
+.prose {
+  max-width: 70ch;
+  font-size: 1.16rem;
+  line-height: 1.63;
+  overflow-wrap: break-word;
+}
+.prose.small {
+  font-size: 1rem;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose p {
+  margin: 0 0 0.9em;
+}
+.prose strong {
+  font-weight: 600;
+}
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  margin: 1.5em 0 0.5em;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.prose ul,
+.prose ol {
+  margin: 0 0 0.9em;
+  padding-left: 1.45em;
+}
+.prose li {
+  margin: 0.25em 0;
+  padding-left: 0.15em;
+}
+.prose li::marker {
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+}
+.prose li > p {
+  margin-bottom: 0.4em;
+}
+.prose a {
+  text-decoration-color: var(--accent-soft);
+}
+.prose a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+.prose hr {
+  margin: 1.6em 0;
+  border: none;
+  border-top: 1px dotted var(--rule-strong);
+}
+.prose blockquote {
+  margin: 0 0 1em;
+  padding-left: 1em;
+  border-left: 2px solid var(--accent);
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+/* Math */
+.prose .katex {
+  font-size: 1.04em;
+}
+.prose .katex-display {
+  margin: 1em 0 1.1em;
+  padding: 3px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.answer-value .katex {
+  font-size: 1.05em;
+}
+
+/* Code */
+.prose code {
+  padding: 0.08em 0.32em;
+  background: var(--code-bg);
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+}
+.prose pre {
+  position: relative;
+  margin: 0 0 1.1em;
+  padding: 14px 16px;
+  overflow-x: auto;
+  background: var(--code-bg);
+  border-left: 2px solid var(--rule-strong);
+  font-size: 0.84rem;
+  line-height: 1.6;
+  hyphens: none;
+}
+.prose pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+.prose pre[data-language]::before {
+  content: attr(data-language);
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* Tables */
+.prose table {
+  margin: 0 0 1.1em;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+.prose th,
+.prose td {
+  padding: 6px 16px 6px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+.prose th {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  border-bottom-color: var(--rule-strong);
+}
+
+/* Syntax colors: muted, two or three inks. */
+.hljs-comment,
+.hljs-quote {
+  color: var(--ink-3);
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-meta .hljs-keyword {
+  color: var(--accent);
+}
+.hljs-built_in,
+.hljs-type {
+  color: var(--math);
+}
+.hljs-string,
+.hljs-regexp {
+  color: var(--cs);
+}
+.hljs-number,
+.hljs-literal {
+  color: var(--project);
+}
+.hljs-title,
+.hljs-title.function_ {
+  font-weight: 500;
+}
+.hljs-meta {
+  color: var(--ink-3);
+}
+
+@media (max-width: 520px) {
+  .prose {
+    font-size: 1.07rem;
+  }
+}

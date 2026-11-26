@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-accent="random">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Problem Set · random math, CS and project problems</title>
+    <meta name="description" content="Draw a random mathematics, computer science or project problem at a difficulty from 1 to 10." />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <script>
+      // Set the theme before first paint to avoid a flash.
+      try {
+        const saved = JSON.parse(localStorage.getItem('problem-set:v1') || '{}');
+        const theme = saved.settings && saved.settings.theme;
+        const dark = theme ? theme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        if (saved.settings && saved.settings.type) document.documentElement.dataset.accent = saved.settings.type;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <canvas id="terrain" aria-hidden="true"></canvas>
+
+    <div class="page">
+      <header class="masthead">
+        <a class="brand" href="#/" aria-label="Problem Set, home">
+          <span id="brand-mark" class="brand-mark"></span>
+          <span class="brand-name">Problem Set</span>
+        </a>
+        <p class="brand-tagline">Random problems in mathematics, computer science, and building things</p>
+        <nav class="masthead-actions" aria-label="Site">
+          <button id="notebook-button" class="text-button">Notebook <kbd>N</kbd></button>
+          <button id="theme-button" class="icon-button" aria-label="Switch between light and dark">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="M10 3 A7 7 0 0 1 10 17 Z" class="fill" /></svg>
+          </button>
+        </nav>
+      </header>
+
+      <main class="layout">
+        <aside class="instrument" aria-label="Choose a problem">
+          <section class="panel">
+            <h2 class="panel-title"><span class="panel-no">I</span>Type</h2>
+            <div id="type-plates" class="plates" role="radiogroup" aria-label="Problem type"></div>
+            <div id="category-chips" class="chips" role="group" aria-label="Category" hidden></div>
+          </section>
+
+          <section class="panel">
+            <h2 class="panel-title"><span class="panel-no">II</span>Difficulty</h2>
+            <div id="difficulty-dial" class="dial-wrap"></div>
+            <div id="level-text" class="level-text" aria-live="polite"></div>
+          </section>
+
+          <button id="draw-button" class="draw-button" disabled>
+            <span class="draw-label">Draw a problem</span>
+            <kbd>Enter</kbd>
+          </button>
+        </aside>
+
+        <article id="sheet" class="sheet crop-marks" data-type="random">
+          <p class="loading">Loading the problem bank…</p>
+        </article>
+      </main>
+
+      <footer class="colophon">
+        <p>
+          Problems come from public sources (the AoPS wiki, MAA competitions, LeetCode, Codeforces, USACO, AtCoder,
+          Project Euler, MIT OpenCourseWare) and from original work. Programming statements are paraphrased: follow the
+          source link to submit. Progress is saved in this browser only.
+        </p>
+      </footer>
+    </div>
+
+    <div class="scrim" aria-hidden="true"></div>
+    <aside id="notebook" class="drawer" aria-label="Notebook" aria-hidden="true" inert></aside>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

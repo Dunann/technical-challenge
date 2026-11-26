@@ -1,0 +1,78 @@
+/* Colors, type and motion. Light theme is "paper"; dark theme is "night". */
+
+:root {
+  --font-text: 'Newsreader Variable', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --paper: #efeae0;
+  --paper-raised: #f8f5ef;
+  --paper-sunk: #e6dfd1;
+  --ink: #1c2530;
+  --ink-2: #46505c;
+  --ink-3: #7a828b;
+  --rule: rgb(28 37 48 / 0.12);
+  --rule-strong: rgb(28 37 48 / 0.3);
+  --code-bg: #efe9dd;
+  --shadow: 0 1px 0 rgb(28 37 48 / 0.04), 0 22px 44px -30px rgb(28 37 48 / 0.4);
+
+  /* One muted ink per type, like old printing inks. */
+  --math: #2c4f7e;
+  --cs: #2c6857;
+  --project: #9a4a2d;
+  --random: #85672a;
+
+  --terrain-line: rgba(28, 37, 48, 0.075);
+  --terrain-index-alpha: 0.32;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --paper: #0d1217;
+  --paper-raised: #131a21;
+  --paper-sunk: #0a0e12;
+  --ink: #e5dfd3;
+  --ink-2: #aab0b6;
+  --ink-3: #6f7881;
+  --rule: rgb(229 223 211 / 0.1);
+  --rule-strong: rgb(229 223 211 / 0.26);
+  --code-bg: #0f151b;
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.3), 0 28px 50px -30px rgb(0 0 0 / 0.85);
+
+  --math: #8fb1df;
+  --cs: #86c3af;
+  --project: #e39e82;
+  --random: #d6b56f;
+
+  --terrain-line: rgba(229, 223, 211, 0.055);
+  --terrain-index-alpha: 0.26;
+  color-scheme: dark;
+}
+
+/* The accent follows the selected type (page) or the problem's type (sheet, plates, cells). */
+:root,
+[data-type] {
+  --accent: var(--random);
+}
+[data-accent='math'],
+[data-type='math'] {
+  --accent: var(--math);
+}
+[data-accent='cs'],
+[data-type='cs'] {
+  --accent: var(--cs);
+}
+[data-accent='project'],
+[data-type='project'] {
+  --accent: var(--project);
+}
+[data-accent='random'],
+[data-type='random'] {
+  --accent: var(--random);
+}
+:root,
+[data-type] {
+  --accent-wash: color-mix(in oklab, var(--accent) 8%, transparent);
+  --accent-soft: color-mix(in oklab, var(--accent) 22%, transparent);
+}
