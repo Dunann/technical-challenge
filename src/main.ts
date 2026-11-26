@@ -158,8 +158,18 @@ async function main(): Promise<void> {
   function show(problem: Problem): void {
     flushTime();
     const entry = store.recordSeen(problem);
-    const note = pendingNote?.id === problem.id ? pendingNote.note : undefined;
+    const drawn = pendingNote?.id === problem.id;
+    const note = drawn ? pendingNote?.note : undefined;
     pendingNote = null;
+    // Opened from a link or the notebook: match the controls to it, so "Next problem" stays nearby.
+    if (!drawn) {
+      const typeDiffers = controls.selectedType !== 'random' && controls.selectedType !== problem.type;
+      if (typeDiffers || controls.difficulty !== problem.difficulty) {
+        if (typeDiffers) controls.setType(problem.type);
+        controls.setDifficulty(problem.difficulty);
+        saveSelection();
+      }
+    }
     shownSeconds = entry.seconds;
     sheet.showProblem(problem, entry.sheet, entry, note);
     sheet.setElapsed(shownSeconds);
