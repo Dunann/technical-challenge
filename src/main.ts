@@ -100,6 +100,7 @@ async function main(): Promise<void> {
     },
     clear() {
       store.clearHistory();
+      updateTicket();
       if (!sheet.current) sheet.showLanding(store.history);
     },
   });
@@ -149,6 +150,12 @@ async function main(): Promise<void> {
     navigate(result.problem.id);
   }
 
+  /** The ticket shows the number the next sheet will get, and sits at a new slight angle after each draw. */
+  function updateTicket(): void {
+    $('#stub-number').textContent = String(store.sheetCount + 1).padStart(4, '0');
+    drawButton.style.setProperty('--ticket-tilt', `${((Math.random() - 0.5) * 2.4).toFixed(2)}deg`);
+  }
+
   function navigate(id: string): void {
     const hash = `#/p/${encodeURIComponent(id)}`;
     if (location.hash === hash) route();
@@ -173,6 +180,7 @@ async function main(): Promise<void> {
     shownSeconds = entry.seconds;
     sheet.showProblem(problem, entry.sheet, entry, note);
     sheet.setElapsed(shownSeconds);
+    updateTicket();
     document.title = `${problem.title.replace(/\$/g, '')} · Problem Set`;
     if (window.matchMedia('(max-width: 900px)').matches) {
       $('#sheet').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -193,6 +201,7 @@ async function main(): Promise<void> {
 
   window.addEventListener('hashchange', route);
   route();
+  updateTicket();
   drawButton.disabled = false;
   document.body.classList.add('ready');
 

@@ -1,128 +1,89 @@
-/* The left-hand panel: type plates, category chips, difficulty dial, draw button. */
+/* The left-hand column: type list, category words, difficulty dial, draw ticket. */
 
 .instrument {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 30px;
+  padding-top: 6px;
 }
 
 .panel {
   position: relative;
-  padding: 18px 18px 20px;
-  border: 1px solid var(--rule);
-}
-.panel {
-  --mark: var(--rule-strong);
-  background:
-    linear-gradient(var(--mark), var(--mark)) left top / 8px 1px,
-    linear-gradient(var(--mark), var(--mark)) left top / 1px 8px,
-    linear-gradient(var(--mark), var(--mark)) right top / 8px 1px,
-    linear-gradient(var(--mark), var(--mark)) right top / 1px 8px,
-    linear-gradient(var(--mark), var(--mark)) left bottom / 8px 1px,
-    linear-gradient(var(--mark), var(--mark)) left bottom / 1px 8px,
-    linear-gradient(var(--mark), var(--mark)) right bottom / 8px 1px,
-    linear-gradient(var(--mark), var(--mark)) right bottom / 1px 8px,
-    var(--paper-raised);
-  background-repeat: no-repeat;
 }
 
 .panel-title {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 0 0 14px;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-}
-.panel-no {
-  min-width: 1.3em;
-  font-family: var(--font-text);
-  font-size: 1.05rem;
+  margin: 0 0 12px;
+  font-size: 0.95rem;
   font-style: italic;
   font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--accent);
-  transition: color 0.4s;
-}
-.panel-title::after {
-  content: '';
-  flex: 1;
-  border-bottom: 1px dotted var(--rule-strong);
-  transform: translateY(-3px);
+  color: var(--ink-3);
 }
 
-@media (min-width: 961px) and (min-height: 900px) {
+@media (min-width: 961px) and (min-height: 760px) {
   .instrument {
     position: sticky;
     top: 22px;
   }
 }
 
-/* ---- Type plates ---- */
+/* ---- Type list ---- */
 
 .plates {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .plate {
   position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 10px 11px 9px;
+  align-items: center;
+  gap: 14px;
+  padding: 5px 0;
   text-align: left;
-  background: transparent;
-  border: 1px solid var(--rule);
+  background: none;
+  border: none;
   cursor: pointer;
-  transition: border-color 0.25s, background-color 0.25s;
+  color: var(--ink-3);
+  transition: color 0.25s;
 }
 .plate:hover {
-  border-color: var(--rule-strong);
+  color: var(--ink);
 }
 .plate.selected {
-  border-color: var(--accent);
-  background: var(--accent-wash);
+  color: var(--ink);
 }
 .plate .glyph {
-  width: 34px;
-  height: 34px;
-  margin: 0 0 7px -1px;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  opacity: 0.7;
+  transition: opacity 0.25s;
+}
+.plate.selected .glyph,
+.plate:hover .glyph {
+  opacity: 1;
 }
 .plate-name {
-  font-size: 1.02rem;
-  font-weight: 500;
-  line-height: 1.15;
+  position: relative;
+  font-size: 1.55rem;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
   white-space: nowrap;
 }
-.plate-blurb {
-  margin-top: 1px;
-  font-size: 0.8rem;
-  font-style: italic;
-  line-height: 1.25;
-  color: var(--ink-3);
-}
 .plate-count {
-  margin-top: 7px;
+  align-self: flex-start;
+  margin: 2px 0 0 0;
   font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.04em;
+  font-size: 0.62rem;
   color: var(--ink-3);
 }
 .plate.selected .plate-count {
   color: var(--accent);
 }
 .plate-key {
-  position: absolute;
-  top: 7px;
-  right: 7px;
+  margin-left: auto;
   font-size: 0.56rem;
   opacity: 0;
   transition: opacity 0.2s;
@@ -132,27 +93,53 @@
   opacity: 1;
 }
 
+/* Pen strokes drawn around the selected type and under the selected category. */
+.pen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.pen path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-line 0.7s cubic-bezier(0.5, 0, 0.3, 1) forwards;
+}
+.pen.stroke {
+  top: auto;
+  bottom: -7px;
+}
+.pen.stroke path {
+  stroke-width: 1.2;
+  animation-duration: 0.35s;
+}
+
 .glyph {
   fill: none;
-  stroke: var(--ink-2);
+  stroke: currentColor;
   stroke-width: 1.1;
   stroke-linecap: round;
   stroke-linejoin: round;
   overflow: visible;
 }
 .glyph .faint {
-  stroke: var(--ink-3);
-  opacity: 0.5;
+  opacity: 0.4;
 }
 .glyph .node {
-  fill: var(--paper-raised);
+  fill: var(--paper);
 }
 .glyph .node.on {
   fill: var(--accent);
   stroke: var(--accent);
 }
 .glyph .peg {
-  fill: var(--ink-3);
+  fill: currentColor;
   stroke: none;
 }
 .glyph .bin {
@@ -176,45 +163,40 @@
   }
 }
 
-/* ---- Category chips ---- */
+/* ---- Category words ---- */
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 12px;
+  gap: 4px 16px;
+  margin: 14px 0 0 44px;
 }
 .chips[hidden] {
   display: none;
 }
 .chip {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 4px 8px 4px 9px;
-  background: transparent;
-  border: 1px solid var(--rule);
+  position: relative;
+  padding: 2px 0;
+  background: none;
+  border: none;
   cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.02em;
+  font-size: 0.98rem;
+  font-style: italic;
   color: var(--ink-2);
-  transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+  transition: color 0.2s;
 }
 .chip:hover:not(:disabled) {
-  border-color: var(--rule-strong);
+  color: var(--ink);
 }
 .chip-count {
-  font-size: 0.6rem;
+  margin-left: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  font-style: normal;
   color: var(--ink-3);
 }
 .chip.selected {
-  border-color: var(--accent);
-  background: var(--accent-wash);
   color: var(--accent);
-}
-.chip.selected .chip-count {
-  color: inherit;
 }
 .chip:disabled {
   opacity: 0.35;
@@ -253,7 +235,7 @@
   stroke-width: 1.7;
 }
 .dial .summit-base {
-  fill: var(--paper-raised);
+  fill: var(--paper);
 }
 .dial .far-ridge {
   fill: none;
@@ -313,7 +295,7 @@
   stroke-width: 0.9;
 }
 .dial .benchmark path {
-  fill: var(--paper-raised);
+  fill: var(--paper);
   stroke: var(--accent);
   stroke-width: 1;
   stroke-linejoin: round;
@@ -323,8 +305,8 @@
 }
 
 .level-text {
-  min-height: 7.4em;
-  margin-top: 8px;
+  min-height: 4.6em;
+  margin-top: 10px;
 }
 .level-heading {
   display: flex;
@@ -333,20 +315,21 @@
   margin: 0 0 4px;
 }
 .level-number {
-  font-size: 2.2rem;
+  font-size: 2.6rem;
+  font-weight: 300;
   line-height: 1;
   font-variant-numeric: lining-nums;
   color: var(--accent);
   transition: color 0.4s;
 }
 .level-title {
-  font-size: 1.28rem;
+  font-size: 1.3rem;
   font-style: italic;
 }
 .level-time {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   color: var(--ink-3);
   white-space: nowrap;
 }
@@ -356,55 +339,84 @@
   line-height: 1.45;
   color: var(--ink-2);
 }
-.level-example {
-  margin: 7px 0 0;
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  line-height: 1.55;
-  letter-spacing: 0.02em;
-  color: var(--ink-3);
-}
 
-/* ---- Draw button ---- */
+/* ---- Draw ticket: a tear-off ticket with notched sides and a perforated stub. ---- */
 
 .draw-button {
   position: relative;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: stretch;
   width: 100%;
-  padding: 17px 20px;
-  overflow: hidden;
-  border: 1px solid var(--accent);
+  min-height: 66px;
+  padding: 0;
+  border: none;
   background: var(--accent);
   color: var(--paper-raised);
   cursor: pointer;
-  font-size: 1.32rem;
-  font-style: italic;
-  letter-spacing: -0.005em;
-  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.14);
-  transition: transform 0.12s, background-color 0.4s, border-color 0.4s, box-shadow 0.2s;
+  text-align: left;
+  transform: rotate(var(--ticket-tilt, -0.7deg));
+  transition:
+    transform 0.6s var(--ease-out),
+    background-color 0.4s;
+  -webkit-mask:
+    radial-gradient(circle 8px at 0 50%, #0000 97%, #000),
+    radial-gradient(circle 8px at 100% 50%, #0000 97%, #000),
+    radial-gradient(circle 5px at calc(100% - 84px) 0, #0000 97%, #000),
+    radial-gradient(circle 5px at calc(100% - 84px) 100%, #0000 97%, #000);
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle 8px at 0 50%, #0000 97%, #000),
+    radial-gradient(circle 8px at 100% 50%, #0000 97%, #000),
+    radial-gradient(circle 5px at calc(100% - 84px) 0, #0000 97%, #000),
+    radial-gradient(circle 5px at calc(100% - 84px) 100%, #0000 97%, #000);
+  mask-composite: intersect;
 }
 .draw-button::after {
-  /* A faint engraved line pattern across the button. */
+  /* Faint engraved lines, as on printed tickets. */
   content: '';
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(-38deg, transparent 0 7px, rgb(255 255 255 / 0.06) 7px 8px);
+  background: repeating-linear-gradient(-38deg, transparent 0 6px, rgb(255 255 255 / 0.07) 6px 7px);
   pointer-events: none;
 }
-.draw-button kbd {
-  background: transparent;
-  color: inherit;
-  border-color: color-mix(in oklab, currentColor 45%, transparent);
-  font-style: normal;
+.ticket-main {
+  flex: 1;
+  align-self: center;
+  padding: 14px 18px 14px 24px;
+  font-size: 1.4rem;
+  font-style: italic;
+  letter-spacing: -0.005em;
+}
+.ticket-stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  border-left: 2px dashed color-mix(in oklab, var(--paper-raised) 45%, transparent);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.stub-no {
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.stub-number {
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
 }
 .draw-button:hover {
+  --ticket-tilt: 0deg;
   background: color-mix(in oklab, var(--accent) 86%, var(--ink));
 }
 .draw-button:active {
-  transform: translateY(1px);
-  box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.16);
+  transform: rotate(0deg) translateY(2px);
+}
+.draw-button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--paper-raised);
 }
 .draw-button:disabled {
   opacity: 0.55;
@@ -433,10 +445,10 @@
   }
 }
 @media (max-width: 480px) {
-  .plate-blurb {
-    display: none;
+  .plate-name {
+    font-size: 1.35rem;
   }
-  .panel {
-    padding: 14px 12px 16px;
+  .chips {
+    margin-left: 0;
   }
 }

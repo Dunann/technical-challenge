@@ -4,7 +4,10 @@ import { LEVELS, levelInfo } from '../lib/difficulty';
 import { highlightWithin } from '../lib/highlight';
 import { renderInline, renderMarkdown } from '../lib/render';
 import type { HistoryEntry } from '../lib/store';
+import { Rng } from '../lib/rng';
 import { categoryLabel, PROBLEM_TYPES, type Problem, type ProblemType } from '../lib/types';
+import { problemFigure } from '../visuals/figures';
+import { hashString } from '../visuals/hand';
 import { escapeHtml, formatDuration, TYPE_NAMES } from './dom';
 
 export interface SheetEvents {
@@ -30,6 +33,12 @@ function odometer(value: number): string {
   return `<span class="odometer" aria-label="${value}">${digits
     .map((d) => `<span class="digit"><span class="reel" style="--d:${d}">${'0123456789'.split('').map((n) => `<span>${n}</span>`).join('')}</span></span>`)
     .join('')}</span>`;
+}
+
+/** Where and at what angle the "Solved" stamp lands, varied per problem. */
+function stampStyle(id: string): string {
+  const rng = new Rng(hashString(id) ^ 0x5bd1e995);
+  return `--stamp-angle: ${(-15 + rng.next() * 12).toFixed(1)}deg; --stamp-x: ${Math.round(rng.next() * 40)}px; --stamp-y: ${Math.round(rng.next() * 26)}px`;
 }
 
 function markdownCopy(problem: Problem): string {
@@ -65,44 +74,26 @@ export class Sheet {
     this.problem = null;
     this.root.dataset.type = 'random';
     const total = this.bank.problems.length;
-    const levels = LEVELS.map(
-      (l) => `<li><span class="level-no">${l.level}</span><span class="level-name">${l.name}</span><span class="level-text">${escapeHtml(l.summary)}</span></li>`,
-    ).join('');
+    const keys: [string, string][] = [
+      ['Enter', 'draw'],
+      ['M C P R', 'type'],
+      ['1–0', 'level'],
+      ['H', 'hint'],
+      ['A', 'answer'],
+      ['S', 'solution'],
+      ['N', 'notebook'],
+      ['T', 'theme'],
+    ];
+    this.shuffleStack('landing');
     this.swap(`
-      <div class="sheet-ruler" aria-hidden="true"></div>
       <header class="sheet-head">
-        <div class="sheet-number">Sheet ${odometer(0)}</div>
-        <div class="sheet-kicker">Introduction</div>
+        <div class="sheet-number">No. ${odometer(0)}</div>
       </header>
-      <h1 class="landing-title">Choose a type and a level, <em>then draw a problem.</em></h1>
-      <p class="lede">A bank of ${total} problems: competition mathematics from AMC 8 to the Putnam, competitive programming,
-      Project Euler–style computation, Lean proofs, reviews of university courses, and projects that range from a quick
-      experiment to building a language model from scratch. Generators add endless drills at the lower levels.</p>
+      <h1 class="landing-title"><span class="landing-count">${total}</span> problems</h1>
       <figure class="atlas-figure">
         ${this.atlas(history)}
-        <figcaption><span class="fig-no">Fig. 1</span> The bank by type and level. Denser shading means more problems;
-        a dot marks a level you have solved something at. Click a cell to draw from it.</figcaption>
       </figure>
-      <div class="landing-columns">
-        <section>
-          <h2 class="section-label">The ten levels</h2>
-          <ol class="level-list">${levels}</ol>
-        </section>
-        <section>
-          <h2 class="section-label">Keys</h2>
-          <dl class="keys">
-            <div><dt><kbd>Enter</kbd></dt><dd>Draw a problem</dd></div>
-            <div><dt><kbd>M</kbd> <kbd>C</kbd> <kbd>P</kbd> <kbd>R</kbd></dt><dd>Math, CS, projects, random</dd></div>
-            <div><dt><kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd></dt><dd>Level 1–9, and 10</dd></div>
-            <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Easier, harder</dd></div>
-            <div><dt><kbd>H</kbd></dt><dd>Next hint</dd></div>
-            <div><dt><kbd>A</kbd></dt><dd>Answer box</dd></div>
-            <div><dt><kbd>S</kbd></dt><dd>Show or hide the solution</dd></div>
-            <div><dt><kbd>N</kbd></dt><dd>Notebook (history)</dd></div>
-            <div><dt><kbd>T</kbd></dt><dd>Light or dark</dd></div>
-          </dl>
-        </section>
-      </div>`);
+      <p class="keys">${keys.map(([k, label]) => `<span>${k.split(' ').map((x) => `<kbd>${x}</kbd>`).join('')} ${label}</span>`).join('')}</p>`);
   }
 
   showProblem(problem: Problem, sheetNumber: number, entry: HistoryEntry | undefined, note?: string): void {
@@ -114,21 +105,17 @@ export class Sheet {
 
     const checkable = canCheck(problem);
     const meta: string[] = [];
-    if (problem.source) {
-      const source = escapeHtml(problem.source);
+    const sourceText = problem.source ?? (problem.url ? new URL(problem.url).hostname : '');
+    if (sourceText) {
+      const source = escapeHtml(sourceText);
       meta.push(
-        `<span class="meta-item"><span class="meta-label">Source</span>${
-          problem.url ? `<a href="${escapeHtml(problem.url)}" target="_blank" rel="noopener noreferrer">${source}<span class="arrow" aria-hidden="true">↗</span></a>` : source
-        }</span>`,
+        problem.url
+          ? `<a class="meta-item" href="${escapeHtml(problem.url)}" target="_blank" rel="noopener noreferrer">${source}<span class="arrow" aria-hidden="true">↗</span></a>`
+          : `<span class="meta-item">${source}</span>`,
       );
-    } else if (problem.url) {
-      meta.push(`<span class="meta-item"><span class="meta-label">Link</span><a href="${escapeHtml(problem.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(new URL(problem.url).hostname)}<span class="arrow" aria-hidden="true">↗</span></a></span>`);
     }
     const time = (problem.time ?? (problem.type === 'project' ? levelInfo(problem.difficulty).time.project : levelInfo(problem.difficulty).time.short)).replace(/^[~≈]\s*/, '');
-    meta.push(`<span class="meta-item"><span class="meta-label">Time</span>≈ ${escapeHtml(time)}</span>`);
-    if (problem.tags.length > 0) {
-      meta.push(`<span class="meta-item tags">${problem.tags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</span>`);
-    }
+    meta.push(`<span class="meta-item" title="Typical time">${escapeHtml(time)}</span>`);
 
     const notesBlock = problem.notes
       ? `<section class="notes"><h2 class="section-label">${problem.type === 'project' ? 'Resources' : 'Notes'}</h2><div class="prose small">${renderMarkdown(problem.notes)}</div></section>`
@@ -138,40 +125,44 @@ export class Sheet {
     const notesWithSolution = problem.type === 'project' ? '' : notesBlock;
 
     const solved = entry?.status === 'solved';
+    this.shuffleStack(problem.id);
     this.swap(`
-      <div class="sheet-ruler" aria-hidden="true"></div>
-      <div class="stamp${solved ? ' shown' : ''}" aria-hidden="true"><span>Solved</span></div>
+      <div class="stamp${solved ? ' shown' : ''}" aria-hidden="true" style="${stampStyle(problem.id)}"><span>Solved</span></div>
       <header class="sheet-head">
-        <div class="sheet-number">Sheet ${odometer(previous)}</div>
+        <div class="sheet-number">No. ${odometer(previous)}</div>
         <div class="sheet-kicker">
           <span class="kicker-type">${TYPE_NAMES[problem.type]}</span>
-          <span class="sep" aria-hidden="true">/</span>
-          <span>${escapeHtml(categoryLabel(problem.type, problem.category))}</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>${escapeHtml(categoryLabel(problem.type, problem.category).toLowerCase())}</span>
         </div>
         <div class="sheet-level" title="Level ${problem.difficulty} of 10: ${escapeHtml(levelInfo(problem.difficulty).name)}">
-          ${levelMeter(problem.difficulty)}<span>Level ${problem.difficulty}</span>
+          ${levelMeter(problem.difficulty)}<span>${problem.difficulty}</span>
         </div>
       </header>
-      <h1 class="sheet-title reveal">${renderInline(problem.title)}</h1>
-      <div class="sheet-meta reveal">${meta.join('')}</div>
+      <div class="sheet-top reveal">
+        <div>
+          <h1 class="sheet-title">${renderInline(problem.title)}</h1>
+          <div class="sheet-meta">${meta.join('<span class="dot" aria-hidden="true">·</span>')}</div>
+        </div>
+        ${problemFigure(problem)}
+      </div>
       ${note ? `<p class="sheet-note reveal">${escapeHtml(note)}</p>` : ''}
       <div class="prose statement reveal">${renderMarkdown(problem.statement)}</div>
       ${notesUpFront}
       <ol class="hint-list" aria-live="polite"></ol>
       ${checkable ? `
       <form class="answer-row reveal" autocomplete="off">
-        <label for="answer-input" class="meta-label">Your answer</label>
-        <input id="answer-input" name="answer" spellcheck="false" placeholder="e.g. 252, 3/8, or C" />
+        <input id="answer-input" name="answer" spellcheck="false" placeholder="Your answer" aria-label="Your answer" />
         <button type="submit" class="btn">Check</button>
         <output class="verdict" aria-live="polite"></output>
       </form>` : ''}
-      ${problem.answer ? `<div class="answer-reveal" hidden><span class="meta-label">Answer</span><span class="answer-value">${renderInline(problem.answer)}</span></div>` : ''}
+      ${problem.answer ? `<div class="answer-reveal" hidden><span class="answer-value">${renderInline(problem.answer)}</span></div>` : ''}
       <nav class="sheet-actions reveal" aria-label="Problem actions">
-        ${problem.hints.length > 0 ? `<button class="action" data-action="hint">Hint <span class="count">0 / ${problem.hints.length}</span></button>` : ''}
-        ${problem.answer ? `<button class="action" data-action="answer">Show answer</button>` : ''}
-        ${problem.solution ? `<button class="action" data-action="solution" aria-expanded="false">Solution</button>` : ''}
-        <button class="action" data-action="copy">Copy</button>
-        <button class="action" data-action="solved"${solved ? ' disabled' : ''}>${solved ? 'Solved' : 'Mark solved'}</button>
+        ${problem.hints.length > 0 ? `<button class="action" data-action="hint">hint <span class="count">0/${problem.hints.length}</span></button>` : ''}
+        ${problem.answer ? `<button class="action" data-action="answer">answer</button>` : ''}
+        ${problem.solution ? `<button class="action" data-action="solution" aria-expanded="false">solution</button>` : ''}
+        <button class="action" data-action="copy">copy</button>
+        <button class="action" data-action="solved"${solved ? ' disabled' : ''}>${solved ? 'solved' : 'mark solved'}</button>
       </nav>
       ${problem.solution ? `
       <section class="solution" hidden>
@@ -181,9 +172,8 @@ export class Sheet {
         ${notesWithSolution}
       </section>` : notesWithSolution}
       <footer class="sheet-foot">
-        <span class="timer" title="Time on this problem"><span class="timer-dot" aria-hidden="true"></span><span class="timer-text">00:00</span><span class="timer-of">of ≈ ${escapeHtml(time)}</span></span>
-        <span class="sheet-id">${escapeHtml(problem.id)}</span>
-        <button class="next" data-action="next">Next problem <span aria-hidden="true">→</span></button>
+        <span class="timer" title="Time on this problem"><span class="timer-dot" aria-hidden="true"></span><span class="timer-text">00:00</span></span>
+        <button class="next" data-action="next">Next <span aria-hidden="true">→</span></button>
       </footer>`);
 
     highlightWithin(this.root);
@@ -212,7 +202,7 @@ export class Sheet {
     this.hintsShown++;
     const button = this.root.querySelector<HTMLButtonElement>('[data-action="hint"]');
     if (button) {
-      button.querySelector('.count')!.textContent = `${this.hintsShown} / ${problem.hints.length}`;
+      button.querySelector('.count')!.textContent = `${this.hintsShown}/${problem.hints.length}`;
       if (this.hintsShown >= problem.hints.length) button.disabled = true;
     }
   }
@@ -251,8 +241,20 @@ export class Sheet {
     const button = this.root.querySelector<HTMLButtonElement>('[data-action="solved"]');
     if (button) {
       button.disabled = true;
-      button.textContent = 'Solved';
+      button.textContent = 'solved';
     }
+  }
+
+  /** Tilt the loose sheets under this one, differently for each problem. */
+  private shuffleStack(key: string): void {
+    const stack = this.root.parentElement;
+    if (!stack) return;
+    const rng = new Rng(hashString(key));
+    const side = rng.chance(0.5) ? 1 : -1;
+    stack.style.setProperty('--tilt-1', `${(side * (0.5 + rng.next() * 0.9)).toFixed(2)}deg`);
+    stack.style.setProperty('--tilt-2', `${(-side * (0.9 + rng.next() * 1.4)).toFixed(2)}deg`);
+    stack.style.setProperty('--shift-1', `${Math.round((rng.next() - 0.5) * 14)}px`);
+    stack.style.setProperty('--shift-2', `${Math.round((rng.next() - 0.5) * 18)}px`);
   }
 
   private swap(html: string): void {
@@ -294,11 +296,11 @@ export class Sheet {
     if (!this.problem) return;
     try {
       await navigator.clipboard.writeText(markdownCopy(this.problem));
-      button.textContent = 'Copied';
+      button.textContent = 'copied';
     } catch {
-      button.textContent = 'Copy failed';
+      button.textContent = 'copy failed';
     }
-    setTimeout(() => (button.textContent = 'Copy'), 1600);
+    setTimeout(() => (button.textContent = 'copy'), 1600);
   }
 
   private handleClick(e: MouseEvent): void {
@@ -346,7 +348,7 @@ export class Sheet {
     const top = 22;
     const parts: string[] = [];
     for (let level = 1; level <= 10; level++) {
-      parts.push(`<text x="${left + (level - 1) * (cellW + gap) + cellW / 2}" y="12" class="atlas-col">${level}</text>`);
+      parts.push(`<text x="${left + (level - 1) * (cellW + gap) + cellW / 2}" y="12" class="atlas-col"><title>${LEVELS[level - 1].name}: ${escapeHtml(LEVELS[level - 1].summary)}</title>${level}</text>`);
     }
     PROBLEM_TYPES.forEach((type, row) => {
       const y = top + row * (cellH + gap);

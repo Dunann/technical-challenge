@@ -22,12 +22,10 @@
 .prose h2,
 .prose h3,
 .prose h4 {
-  margin: 1.5em 0 0.5em;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+  margin: 1.4em 0 0.4em;
+  font-size: 1.08rem;
+  font-style: italic;
   font-weight: 500;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
   color: var(--ink-2);
 }
 .prose ul,

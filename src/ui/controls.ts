@@ -1,7 +1,9 @@
 import type { ProblemBank, TypeChoice } from '../lib/bank';
 import { levelInfo, typicalTime } from '../lib/difficulty';
 import { CATEGORIES, PROBLEM_TYPES, type ProblemType } from '../lib/types';
+import { randomSeed } from '../lib/rng';
 import { glyph } from '../visuals/glyphs';
+import { loopAround, underline } from '../visuals/hand';
 import { DifficultyDial } from './difficulty-dial';
 import { escapeHtml, TYPE_NAMES } from './dom';
 
@@ -17,12 +19,6 @@ export interface ControlEvents {
 
 const TYPE_ORDER: TypeChoice[] = ['math', 'cs', 'project', 'random'];
 const TYPE_KEYS: Record<TypeChoice, string> = { math: 'M', cs: 'C', project: 'P', random: 'R' };
-const TYPE_BLURB: Record<TypeChoice, string> = {
-  math: 'Contests, puzzles, proofs',
-  cs: 'Algorithms and theory',
-  project: 'Build, measure, discover',
-  random: 'Any of the three',
-};
 
 export class Controls {
   private readonly bank: ProblemBank;
@@ -43,7 +39,6 @@ export class Controls {
       <button class="plate" role="radio" data-type="${type}" aria-checked="false">
         ${glyph(type)}
         <span class="plate-name">${TYPE_NAMES[type]}</span>
-        <span class="plate-blurb">${TYPE_BLURB[type]}</span>
         <span class="plate-count"></span>
         <kbd class="plate-key">${TYPE_KEYS[type]}</kbd>
       </button>`,
@@ -129,9 +124,12 @@ export class Controls {
   private render(): void {
     document.querySelectorAll<HTMLElement>('.plate').forEach((plate) => {
       const selected = plate.dataset.type === this.type;
+      const wasSelected = plate.classList.contains('selected');
       plate.setAttribute('aria-checked', String(selected));
       plate.tabIndex = selected ? 0 : -1;
       plate.classList.toggle('selected', selected);
+      if (selected && !wasSelected) penLoop(plate.querySelector<HTMLElement>('.plate-name')!);
+      if (!selected) plate.querySelector('.pen')?.remove();
     });
     this.renderCounts();
     this.renderChips();
@@ -145,7 +143,8 @@ export class Controls {
       const types = type === 'random' ? PROBLEM_TYPES : [type as ProblemType];
       const count = types.reduce((sum, t) => sum + this.bank.staticCount(t, level), 0);
       const generated = types.some((t) => this.bank.hasGenerator(t, level));
-      plate.querySelector('.plate-count')!.textContent = `${count}${generated ? '+' : ''} at level ${level}`;
+      plate.querySelector('.plate-count')!.textContent = `${count}${generated ? '+' : ''}`;
+      plate.title = `${count} problems at level ${level}${generated ? ', plus generated drills' : ''}`;
     });
   }
 
@@ -159,31 +158,50 @@ export class Controls {
     const type = this.type;
     const level = this.dial.value;
     const available = this.bank.categoriesAt(type, level);
-    const chips = [`<button class="chip${this.category === null ? ' selected' : ''}" data-category="">All</button>`];
+    const chips = [`<button class="chip${this.category === null ? ' selected' : ''}" data-category="">all</button>`];
     for (const [key, label] of Object.entries(CATEGORIES[type])) {
       const count = this.bank.staticCount(type, level, key);
       const generated = this.bank.hasGenerator(type, level, key);
       const disabled = !available.has(key);
       chips.push(
         `<button class="chip${this.category === key ? ' selected' : ''}" data-category="${key}"${disabled ? ' disabled' : ''}
-          title="${escapeHtml(label)}: ${count} at level ${level}${generated ? ' plus generated' : ''}">${escapeHtml(label)}<span class="chip-count">${count}${generated ? '+' : ''}</span></button>`,
+          title="${count} at level ${level}${generated ? ', plus generated drills' : ''}">${escapeHtml(label.toLowerCase())}<sup class="chip-count">${count}${generated ? '+' : ''}</sup></button>`,
       );
     }
     container.hidden = false;
     container.innerHTML = chips.join('');
+    const selected = container.querySelector<HTMLElement>('.chip.selected');
+    if (selected) penUnderline(selected);
   }
 
   private renderLevelText(): void {
     const level = this.dial.value;
     const info = levelInfo(level);
     const box = document.querySelector<HTMLElement>('#level-text')!;
-    const typeLine =
-      this.type === 'random'
-        ? `${info.byType.math} · ${info.byType.cs}`
-        : info.byType[this.type];
     box.innerHTML = `
-      <p class="level-heading"><span class="level-number">${level}</span><span class="level-title">${info.name}</span><span class="level-time">≈ ${escapeHtml(typicalTime(level, this.type))}</span></p>
-      <p class="level-summary">${escapeHtml(info.summary)}</p>
-      <p class="level-example">${escapeHtml(typeLine)}</p>`;
+      <p class="level-heading"><span class="level-number">${level}</span><span class="level-title">${info.name}</span><span class="level-time">${escapeHtml(typicalTime(level, this.type))}</span></p>
+      <p class="level-summary">${escapeHtml(info.summary)}</p>`;
   }
+}
+
+/** Draw a pen loop around an element, different each time. */
+function penLoop(target: HTMLElement): void {
+  target.querySelector('.pen')?.remove();
+  const w = target.offsetWidth;
+  const h = target.offsetHeight;
+  if (w === 0) return;
+  target.insertAdjacentHTML(
+    'beforeend',
+    `<svg class="pen loop" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><path d="${loopAround(randomSeed(), w, h)}" pathLength="1" /></svg>`,
+  );
+}
+
+/** Underline an element with a quick pen stroke. */
+function penUnderline(target: HTMLElement): void {
+  const w = target.offsetWidth;
+  if (w === 0) return;
+  target.insertAdjacentHTML(
+    'beforeend',
+    `<svg class="pen stroke" viewBox="0 0 ${w} 10" width="${w}" height="10" aria-hidden="true"><path d="${underline(randomSeed(), w)}" pathLength="1" /></svg>`,
+  );
 }

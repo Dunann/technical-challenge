@@ -26,7 +26,6 @@
           <span id="brand-mark" class="brand-mark"></span>
           <span class="brand-name">Problem Set</span>
         </a>
-        <p class="brand-tagline">Random problems in mathematics, computer science, and building things</p>
         <nav class="masthead-actions" aria-label="Site">
           <button id="notebook-button" class="text-button">Notebook <kbd>N</kbd></button>
           <button id="theme-button" class="icon-button" aria-label="Switch between light and dark">
@@ -38,34 +37,34 @@
       <main class="layout">
         <aside class="instrument" aria-label="Choose a problem">
           <section class="panel">
-            <h2 class="panel-title"><span class="panel-no">I</span>Type</h2>
+            <h2 class="panel-title">Type</h2>
             <div id="type-plates" class="plates" role="radiogroup" aria-label="Problem type"></div>
             <div id="category-chips" class="chips" role="group" aria-label="Category" hidden></div>
           </section>
 
           <section class="panel">
-            <h2 class="panel-title"><span class="panel-no">II</span>Difficulty</h2>
+            <h2 class="panel-title">Difficulty</h2>
             <div id="difficulty-dial" class="dial-wrap"></div>
             <div id="level-text" class="level-text" aria-live="polite"></div>
           </section>
 
           <button id="draw-button" class="draw-button" disabled>
-            <span class="draw-label">Draw a problem</span>
-            <kbd>Enter</kbd>
+            <span class="ticket-main">Draw a problem</span>
+            <span class="ticket-stub"><span class="stub-no">No.</span><span id="stub-number" class="stub-number">0001</span></span>
           </button>
         </aside>
 
-        <article id="sheet" class="sheet crop-marks" data-type="random">
-          <p class="loading">Loading the problem bank…</p>
-        </article>
+        <div class="sheet-stack">
+          <div class="under under-1" aria-hidden="true"></div>
+          <div class="under under-2" aria-hidden="true"></div>
+          <article id="sheet" class="sheet" data-type="random">
+            <p class="loading">Loading…</p>
+          </article>
+        </div>
       </main>
 
       <footer class="colophon">
-        <p>
-          Problems come from public sources (the AoPS wiki, MAA competitions, LeetCode, Codeforces, USACO, AtCoder,
-          Project Euler, MIT OpenCourseWare) and from original work. Programming statements are paraphrased: follow the
-          source link to submit. Progress is saved in this browser only.
-        </p>
+        <p>Sources are linked on each problem. Progress stays in this browser.</p>
       </footer>
     </div>
 
